@@ -1,4 +1,4 @@
-import {completeNumber} from './core.js?v=15';
+import {completeNumber} from './core.js?v=16';
 export const ABBREVIATIONS={NFS:'nfs',GRH:'rhesus',GE:'goutte',CRP:'crp',UREE:'uree',CREA:'creatinine',GLY:'glycemie',TGO:'asat',TGP:'alat',TP:'tp',TCA:'tca',LCR:'calcium',PCT:'pct',BT:'bilirubine-totale',BC:'bilirubine-conjuguee',PRO:'protidemie',IONO:'ionogramme-urinaire',CAL:'calcemie',ELHB:'electrophorese'};
 const aliases={...ABBREVIATIONS,ASAT:'asat',ALAT:'alat',GLYCEMIE:'glycemie',CREATININE:'creatinine',CREATIMINE:'creatinine',PROTIDEMIE:'protidemie',CALCEMIE:'calcemie'};
 export function parseQuick(message,now=new Date()){
