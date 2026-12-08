@@ -1,6 +1,6 @@
 import {CATALOG,REGISTRARS,CASHIERS,amount,receiptData} from './core.js?v=16';
 import {parseQuick,ABBREVIATIONS} from './quick.js?v=16';
-async function generatePdf(data){const module=await import('./pdf.js?v=21');return module.generatePdf(data);}
+async function generatePdf(data){const module=await import('./pdf.js?v=22');return module.generatePdf(data);}
 const $=id=>document.getElementById(id);let file,url,lastInput;
 const fields=['name','isn','sex','age','months','days','receipt','order','registrar','cashier'];
 function selected(){return new Set([...document.querySelectorAll('.item select')].map(s=>s.value).filter(Boolean));}
