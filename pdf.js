@@ -58,7 +58,9 @@ export async function generatePdf(d){
  const output=await PDFDocument.create();
  const sourceBytes=await doc.save();
  const [source]=await output.embedPdf(sourceBytes,[0]);
- const target=output.addPage([width,Math.max(1190,height)]);
- target.drawPage(source,{x:0,y:Math.max(1190,height)-height,width,height});
+ const a4Width=595.28,a4Height=841.89;
+ const scale=Math.min(a4Width/width,a4Height/height);
+ const target=output.addPage([a4Width,a4Height]);
+ target.drawPage(source,{x:(a4Width-width*scale)/2,y:a4Height-height*scale,width:width*scale,height:height*scale});
  output.setTitle('Reçu '+d.receipt);output.setCreator('RECULABO');return output.save();
 }
