@@ -2,11 +2,11 @@ import {amount} from './core.js?v=16';
 export async function generatePdf(d){
  const {PDFDocument,StandardFonts,rgb}=globalThis.PDFLib;
  const doc=await PDFDocument.create();doc.registerFontkit(globalThis.fontkit);
- const bytes=await Promise.all(['ReceiptSans.ttf','identity.png','table-header.pdf','cut-line.png'].map(async n=>{const r=await fetch(new URL(n,import.meta.url));if(!r.ok)throw Error('Modèle indisponible : reconnectez-vous et rechargez la page.');return new Uint8Array(await r.arrayBuffer());}));
+ const bytes=await Promise.all(['ReceiptSans.ttf','identity.png','table-header.pdf','header-mark.pdf','cut-mark.pdf'].map(async n=>{const r=await fetch(new URL(n,import.meta.url));if(!r.ok)throw Error('Modèle indisponible : reconnectez-vous et rechargez la page.');return new Uint8Array(await r.arrayBuffer());}));
  const font=await doc.embedFont(bytes[0],{subset:true}),bold=await doc.embedFont(StandardFonts.HelveticaBold),logo=await doc.embedPng(bytes[1]);
  const [tableHeader]=await doc.embedPdf(bytes[2]);
  const black=rgb(0,0,0),gray=rgb(.30,.35,.42),line=rgb(.85,.85,.85),green=rgb(.08,.64,.31);
- const cutLine=await doc.embedPng(bytes[3]);
+ const [headerMark]=await doc.embedPdf(bytes[3]),[cutMark]=await doc.embedPdf(bytes[4]);
  const width=841;let height=1190,page,flowOffset=0;const textBands=[];
  function text(s,x,y,size=10.5,f=font,color=black){textBands.push([flowOffset+y-size,flowOffset+y+size*.25]);page.drawText(String(s),{x,y:height-y,size,font:f,color});}
  function strong(s,x,y,size,color=black){page.pushOperators(PDFLib.pushGraphicsState(),PDFLib.setLineWidth(.28),PDFLib.setStrokingRgbColor(color.red,color.green,color.blue),PDFLib.setTextRenderingMode(PDFLib.TextRenderingMode.FillAndOutline));text(s,x,y,size,font,color);page.pushOperators(PDFLib.popGraphicsState());}
@@ -14,7 +14,7 @@ export async function generatePdf(d){
  function rule(x,y,x2,y2){page.drawLine({start:{x,y:height-y},end:{x:x2,y:height-y2},thickness:.55,color:line});}
  function box(x,y,w,h,r=3){page.drawSvgPath(`M ${r} 0 H ${w-r} Q ${w} 0 ${w} ${r} V ${h-r} Q ${w} ${h} ${w-r} ${h} H ${r} Q 0 ${h} 0 ${h-r} V ${r} Q 0 0 ${r} 0 Z`,{x,y:height-y,borderWidth:.6,borderColor:line,color:rgb(1,1,1)});}
  const qr=globalThis.qrcode(0,'M');qr.addData(d.receipt,'Numeric');qr.make();
- function heading(){textBands.push([flowOffset+185,flowOffset+206.4]);page.drawImage(logo,{x:26.4,y:height-26.4-180,width:124.8,height:180});page.drawRectangle({x:26.4,y:height-75,width:145,height:51,color:rgb(1,1,1)});text('*'.repeat(29),28.5,39.5,12.7,font);text('CHU COCODY',28.5,55.5,9.6,bold);text('*'.repeat(29),28.5,71.2,12.7,font);strong('REÇU',472.1,43.33002,15);text('N° '+d.receipt,472.1,59.08002,10.5,font,gray);strong('PAYÉ',472.1,91.33002,13.5,green);
+ function heading(){textBands.push([flowOffset+185,flowOffset+206.4]);page.drawImage(logo,{x:26.4,y:height-26.4-180,width:124.8,height:180});page.drawRectangle({x:26.4,y:height-75,width:145,height:51,color:rgb(1,1,1)});page.drawPage(headerMark,{x:28.5,y:height-75,width:140.5,height:46.5});strong('REÇU',472.1,43.33002,15);text('N° '+d.receipt,472.1,59.08002,10.5,font,gray);strong('PAYÉ',472.1,91.33002,13.5,green);
  const n=qr.getModuleCount(),cell=55/n;for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))page.drawRectangle({x:652+c*cell,y:height-37.5-(r+1)*cell,width:cell+.005,height:cell+.005,color:black});
  ['Mode de paiement : Espèces',`Date de paiement : ${d.paid}`,`Date d’émission ${d.issued}`,`Montant total : ${amount(d.total)} FCFA`,`Montant reçu : ${amount(d.total)} FCFA`,'Monnaie : 0 FCFA'].forEach((s,i)=>text(s,472.1,119+i*18,10.5,font,gray));
  }
@@ -53,7 +53,7 @@ export async function generatePdf(d){
  const secondOffset=bottom+14.41998,contentEnd=secondOffset+bottom;
  height=contentEnd+30;page=doc.addPage([width,height]);
  heading();info();table(d.items,top);
- page.drawImage(cutLine,{x:28.5,y:height-bottom-10.41998-22,width:535,height:22});
+ page.drawPage(cutMark,{x:28.5,y:height-bottom-30,width:534.5,height:16.5});
  page.pushOperators(PDFLib.pushGraphicsState(),PDFLib.concatTransformationMatrix(1,0,0,1,0,-secondOffset));
  flowOffset=secondOffset;
  heading();info();table(d.items,top);page.pushOperators(PDFLib.popGraphicsState());
