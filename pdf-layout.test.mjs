@@ -18,5 +18,11 @@ test('deux copies et toutes les prestations restent sur une page à taille de te
     assert.equal(pdf.getPageCount(),1);
     assert.equal(pdf.getPage(0).getWidth(),841);
     assert.ok(pdf.getPage(0).getHeight()>1190);
+    const short={...d,items:d.items.slice(0,4),total:d.items.slice(0,4).reduce((n,x)=>n+x.price,0)};
+    const shortBytes=await generatePdf(short);
+    await writeFile(new URL('./output/pdf/Apercu_4_prestations_marges_modele.pdf',import.meta.url),shortBytes);
+    const shortPdf=await PDFDocument.load(shortBytes);
+    assert.equal(shortPdf.getPageCount(),1);
+    assert.deepEqual([shortPdf.getPage(0).getWidth(),shortPdf.getPage(0).getHeight()],[841,1190]);
   }finally{globalThis.fetch=originalFetch;}
 });
