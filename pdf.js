@@ -58,16 +58,11 @@ export async function generatePdf(d){
  flowOffset=secondOffset;
  heading();info();table(d.items,top);page.pushOperators(PDFLib.popGraphicsState());
  const output=await PDFDocument.create();
- const margin=27.58002,stride=785.25;
+ const margin=27.58002;
  const sourceBytes=await doc.save();
- for(let start=margin;start<contentEnd;){let end=Math.min(start+stride,contentEnd);
-   // Move a line intact to the following page rather than clipping its letters.
-   let previous;do{previous=end;for(const [top,bottom]of textBands)if(top<end&&bottom>end)end=Math.min(end,top);}while(end!==previous);
-   const sliceHeight=end-start;
-   const [slice]=await output.embedPdf(sourceBytes,[0]);
-   const target=output.addPage([width,841]);
-   target.pushOperators(PDFLib.pushGraphicsState(),PDFLib.rectangle(0,841-margin-sliceHeight,width,sliceHeight),PDFLib.clip(),PDFLib.endPath());
-   target.drawPage(slice,{x:0,y:841-margin-height+start,width,height});target.pushOperators(PDFLib.popGraphicsState());start=end;
- }
+ const [source]=await output.embedPdf(sourceBytes,[0]);
+ const scale=Math.min(1,(841-2*margin)/height);
+ const target=output.addPage([width,841]);
+ target.drawPage(source,{x:(width-width*scale)/2,y:(841-height*scale)/2,width:width*scale,height:height*scale});
  output.setTitle('Reçu '+d.receipt);output.setCreator('RECULABO');return output.save();
 }
