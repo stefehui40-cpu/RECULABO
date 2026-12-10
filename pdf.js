@@ -45,11 +45,17 @@ export async function generatePdf(d){
    if(run.isLabel)page.pushOperators(PDFLib.popGraphicsState());
  }y+=15;}y+=3;}}}
  const cols=[28.5,129.75,289.5,360.75,397.5,474.75,567.75];
- function table(rows,top){let y=top+36;const hs=rows.map(item=>Math.max(36,wrap(item.label,133.5,9.75).length*15+6));const bottom=y+hs.reduce((s,h)=>s+h,0);box(cols[0],top,539.25,bottom-top,7.5);for(let i=1;i<cols.length-1;i++)rule(cols[i],top,cols[i],bottom);page.drawPage(tableHeader,{x:28.5,y:height-top-36,width:539.25,height:36});rule(cols[0],y,cols[6],y);
- rows.forEach((item,j)=>{const h=hs[j],lines=wrap(item.label,133.5,9.75);let orderSize=Math.min(9.75,80/font.widthOfTextAtSize(d.order,1));if(orderSize<6.4)throw Error('Le numéro d’ordre est trop long.');text(d.order,40,y+h/2+3.5,orderSize);lines.forEach((s,k)=>text(s,141.515625,y+(h-lines.length*15)/2+10.5+k*15,9.75));text(amount(item.price)+' XOF',298.078125,y+h/2+3.5,9.75);text('1',373.04297,y+h/2+3.5,9.75);text('Aucune',409.79297,y+h/2+3.5,9.75);text(amount(item.price)+' XOF',486.80859,y+h/2+3.5,9.75);y+=h;if(j<rows.length-1)rule(cols[0],y,cols[6],y);});}
+ function prestationLines(item){
+   // Le modèle à cinq prestations répartit la NFS sur trois lignes.
+   if(d.items.length===5&&item.label==='GOP_NUMÉRATION FORMULE SANGUINE (NFS)')return ['GOP_NUMÉRATION','FORMULE SANGUINE','(NFS)'];
+   return wrap(item.label,133.5,9.75);
+ }
+ function rowHeight(item){return Math.max(36,prestationLines(item).length*15+6);}
+ function table(rows,top){let y=top+36;const hs=rows.map(rowHeight);const bottom=y+hs.reduce((s,h)=>s+h,0);box(cols[0],top,539.25,bottom-top,7.5);for(let i=1;i<cols.length-1;i++)rule(cols[i],top,cols[i],bottom);page.drawPage(tableHeader,{x:28.5,y:height-top-36,width:539.25,height:36});textBands.push([flowOffset+top,flowOffset+top+36]);rule(cols[0],y,cols[6],y);
+ rows.forEach((item,j)=>{const h=hs[j],lines=prestationLines(item);let orderSize=Math.min(9.75,80/font.widthOfTextAtSize(d.order,1));if(orderSize<6.4)throw Error('Le numéro d’ordre est trop long.');text(d.order,40,y+h/2+3.5,orderSize);lines.forEach((s,k)=>text(s,141.515625,y+(h-lines.length*15)/2+10.5+k*15,9.75));text(amount(item.price)+' XOF',298.078125,y+h/2+3.5,9.75);text('1',373.04297,y+h/2+3.5,9.75);text('Aucune',409.79297,y+h/2+3.5,9.75);text(amount(item.price)+' XOF',486.80859,y+h/2+3.5,9.75);y+=h;if(j<rows.length-1)rule(cols[0],y,cols[6],y);});}
  // The reference prints two identical copies in a continuous flow, not two scaled receipts.
  const top=infoTop+infoHeight+12;
- const bottom=top+36+d.items.reduce((sum,item)=>sum+Math.max(36,wrap(item.label,133.5,9.75).length*15+6),0);
+ const bottom=top+36+d.items.reduce((sum,item)=>sum+rowHeight(item),0);
  const secondOffset=bottom+14.41998,contentEnd=secondOffset+bottom;
  height=contentEnd+30;page=doc.addPage([width,height]);
  heading();info();table(d.items,top);

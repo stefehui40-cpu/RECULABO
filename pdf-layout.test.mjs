@@ -23,5 +23,11 @@ test('rendu V16 : deux copies en flux continu sur des pages A4',async()=>{
     const shortPdf=await PDFDocument.load(shortBytes);
     assert.equal(shortPdf.getPageCount(),2);
     for(const page of shortPdf.getPages())assert.deepEqual([page.getWidth(),page.getHeight()],[595,841]);
+    const two={...d,items:d.items.slice(0,2),total:d.items.slice(0,2).reduce((n,x)=>n+x.price,0)};
+    const twoBytes=await generatePdf(two);
+    await writeFile(new URL('./output/pdf/Apercu_2_prestations_modele.pdf',import.meta.url),twoBytes);
+    const twoPdf=await PDFDocument.load(twoBytes);
+    assert.equal(twoPdf.getPageCount(),2);
+    for(const page of twoPdf.getPages())assert.deepEqual([page.getWidth(),page.getHeight()],[595,841]);
   }finally{globalThis.fetch=originalFetch;}
 });
