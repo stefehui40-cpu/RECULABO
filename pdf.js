@@ -14,7 +14,7 @@ export async function generatePdf(d){
  function rule(x,y,x2,y2){page.drawLine({start:{x,y:height-y},end:{x:x2,y:height-y2},thickness:.55,color:line});}
  function box(x,y,w,h,r=3){page.drawSvgPath(`M ${r} 0 H ${w-r} Q ${w} 0 ${w} ${r} V ${h-r} Q ${w} ${h} ${w-r} ${h} H ${r} Q 0 ${h} 0 ${h-r} V ${r} Q 0 0 ${r} 0 Z`,{x,y:height-y,borderWidth:.6,borderColor:line,color:rgb(1,1,1)});}
  const qr=globalThis.qrcode(0,'M');qr.addData(d.receipt,'Numeric');qr.make();
- function heading(){textBands.push([flowOffset+185,flowOffset+206.4]);page.drawImage(logo,{x:26.4,y:height-26.4-180,width:124.8,height:180});page.drawImage(recuHeading,{x:296,y:height-49,width:45,height:21});text('N° '+d.receipt,301.47656,59.08002,10.5,font,gray);page.drawImage(payeHeading,{x:296,y:height-96,width:37,height:18});
+ function heading(){textBands.push([flowOffset+185,flowOffset+206.4]);page.drawImage(logo,{x:26.4,y:height-26.4-180,width:124.8,height:180});page.drawImage(recuHeading,{x:296,y:height-49,width:45,height:21});text('N° '+d.receipt,297.04,59.08002,10.5,font,gray);page.drawImage(payeHeading,{x:296,y:height-96,width:37,height:18});
  const n=qr.getModuleCount(),cell=55/n;for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))page.drawRectangle({x:444+c*cell,y:height-37.5-(r+1)*cell,width:cell+.005,height:cell+.005,color:black});
  ['Mode de paiement : Espèces',`Date de paiement : ${d.paid}`,`Date d’émission ${d.issued}`,`Montant total : ${amount(d.total)} FCFA`,`Montant reçu : ${amount(d.total)} FCFA`,'Monnaie : 0 FCFA'].forEach((s,i)=>text(s,298.5,119+i*18,10.5,font,gray));
  }
