@@ -2,21 +2,21 @@ import {amount} from './core.js?v=16';
 export async function generatePdf(d){
  const {PDFDocument,StandardFonts,rgb}=globalThis.PDFLib;
  const doc=await PDFDocument.create();doc.registerFontkit(globalThis.fontkit);
- const bytes=await Promise.all(['ReceiptSans.ttf','identity.png','table-header.pdf','cut-line.png'].map(async n=>{const r=await fetch(new URL(n,import.meta.url));if(!r.ok)throw Error('Modèle indisponible : reconnectez-vous et rechargez la page.');return new Uint8Array(await r.arrayBuffer());}));
- const font=await doc.embedFont(bytes[0],{subset:true}),bold=await doc.embedFont(StandardFonts.HelveticaBold),logo=await doc.embedPng(bytes[1]);
+ const bytes=await Promise.all(['ReceiptSans.ttf','identity.png','table-header.pdf','cut-line.png','recu-heading.png','paye-heading.png'].map(async n=>{const r=await fetch(new URL(n,import.meta.url));if(!r.ok)throw Error('Modèle indisponible : reconnectez-vous et rechargez la page.');return new Uint8Array(await r.arrayBuffer());}));
+ const font=await doc.embedFont(bytes[0],{subset:true}),logo=await doc.embedPng(bytes[1]);
  const [tableHeader]=await doc.embedPdf(bytes[2]);
- const black=rgb(0,0,0),gray=rgb(.30,.35,.42),line=rgb(.85,.85,.85),green=rgb(.08,.64,.31);
+ const recuHeading=await doc.embedPng(bytes[4]),payeHeading=await doc.embedPng(bytes[5]);
+ const black=rgb(0,0,0),gray=rgb(.30,.35,.42),line=rgb(.85,.85,.85);
  const cutLine=await doc.embedPng(bytes[3]);
  const width=595;let height=841,page,flowOffset=0;const textBands=[];
  function text(s,x,y,size=10.5,f=font,color=black){textBands.push([flowOffset+y-size,flowOffset+y+size*.25]);page.drawText(String(s),{x,y:height-y,size,font:f,color});}
- function strong(s,x,y,size,color=black){page.pushOperators(PDFLib.pushGraphicsState(),PDFLib.setLineWidth(.28),PDFLib.setStrokingRgbColor(color.red,color.green,color.blue),PDFLib.setTextRenderingMode(PDFLib.TextRenderingMode.FillAndOutline));text(s,x,y,size,font,color);page.pushOperators(PDFLib.popGraphicsState());}
  function wrap(s,max,size=10,f=font){const rows=[];let row='';for(const word of String(s).split(/\s+/)){if(f.widthOfTextAtSize(word,size)>max)throw Error('Un mot ou numéro est trop long pour le reçu.');if(row&&f.widthOfTextAtSize(row+' '+word,size)>max){rows.push(row);row=word;}else row+=(row?' ':'')+word;}if(row)rows.push(row);return rows;}
  function rule(x,y,x2,y2){page.drawLine({start:{x,y:height-y},end:{x:x2,y:height-y2},thickness:.55,color:line});}
  function box(x,y,w,h,r=3){page.drawSvgPath(`M ${r} 0 H ${w-r} Q ${w} 0 ${w} ${r} V ${h-r} Q ${w} ${h} ${w-r} ${h} H ${r} Q 0 ${h} 0 ${h-r} V ${r} Q 0 0 ${r} 0 Z`,{x,y:height-y,borderWidth:.6,borderColor:line,color:rgb(1,1,1)});}
  const qr=globalThis.qrcode(0,'M');qr.addData(d.receipt,'Numeric');qr.make();
- function heading(){textBands.push([flowOffset+185,flowOffset+206.4]);page.drawImage(logo,{x:26.4,y:height-26.4-180,width:124.8,height:180});strong('REÇU',301.47656,43.33002,15);text('N° '+d.receipt,301.47656,59.08002,10.5,font,gray);strong('PAYÉ',301.47656,91.33002,13.5,green);
+ function heading(){textBands.push([flowOffset+185,flowOffset+206.4]);page.drawImage(logo,{x:26.4,y:height-26.4-180,width:124.8,height:180});page.drawImage(recuHeading,{x:296,y:height-49,width:45,height:21});text('N° '+d.receipt,301.47656,59.08002,10.5,font,gray);page.drawImage(payeHeading,{x:296,y:height-96,width:37,height:18});
  const n=qr.getModuleCount(),cell=55/n;for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))page.drawRectangle({x:444+c*cell,y:height-37.5-(r+1)*cell,width:cell+.005,height:cell+.005,color:black});
- ['Mode de paiement : Espèces',`Date de paiement : ${d.paid}`,`Date d’émission ${d.issued}`,`Montant total : ${amount(d.total)} XOF`,`Montant reçu : ${amount(d.total)} XOF`,'Monnaie : 0 XOF'].forEach((s,i)=>text(s,298.5,119+i*18,10.5,font,gray));
+ ['Mode de paiement : Espèces',`Date de paiement : ${d.paid}`,`Date d’émission ${d.issued}`,`Montant total : ${amount(d.total)} FCFA`,`Montant reçu : ${amount(d.total)} FCFA`,'Monnaie : 0 FCFA'].forEach((s,i)=>text(s,298.5,119+i*18,10.5,font,gray));
  }
  const left=[['Nom & Prenom : ',d.name],['ISN & Sexe: ',`${d.isn} / ${d.sex}`],['Age [Année / mois / jours ] : ',`${d.age} ans/ ${d.months} mois / ${d.days} jour (s)`]];
  const right=[['Service : ','LABORATOIRE'],['Enregistré par : ',d.registrar],['Encaissé par : ',d.cashier]];
